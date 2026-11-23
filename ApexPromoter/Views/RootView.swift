@@ -13,11 +13,11 @@ struct RootView: View {
     @AppStorage("hasSeenUserGuideV1") private var hasSeenUserGuide = false
     var body: some View {
         TabView(selection: $selectedTab) {
-            DashboardView(showGuide: { showingHelp = true }).tabItem { Label("首页", systemImage: "square.grid.2x2") }.tag(AppTab.dashboard)
-            ProductsView().tabItem { Label("产品", systemImage: "books.vertical") }.tag(AppTab.products).accessibilityIdentifier("tab.products")
-            ComposerView().tabItem { Label("创作", systemImage: "square.and.pencil") }.tag(AppTab.composer).accessibilityIdentifier("tab.composer")
-            QueueView().tabItem { Label("队列", systemImage: "calendar") }.tag(AppTab.queue).accessibilityIdentifier("tab.queue")
-            MoreView().tabItem { Label("更多", systemImage: "ellipsis.circle") }.tag(AppTab.more)
+            DashboardView(showGuide: { showingHelp = true }).adaptiveContentColumn().tabItem { Label("首页", systemImage: "square.grid.2x2") }.tag(AppTab.dashboard)
+            ProductsView().adaptiveContentColumn().tabItem { Label("产品", systemImage: "books.vertical") }.tag(AppTab.products).accessibilityIdentifier("tab.products")
+            ComposerView().adaptiveContentColumn().tabItem { Label("创作", systemImage: "square.and.pencil") }.tag(AppTab.composer).accessibilityIdentifier("tab.composer")
+            QueueView().adaptiveContentColumn().tabItem { Label("队列", systemImage: "calendar") }.tag(AppTab.queue).accessibilityIdentifier("tab.queue")
+            MoreView().adaptiveContentColumn().tabItem { Label("更多", systemImage: "ellipsis.circle") }.tag(AppTab.more)
         }
         .onAppear {
             if !hasStartedBootstrap {
