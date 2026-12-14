@@ -18,6 +18,13 @@ enum ApexPortfolioBootstrap {
         // 按缺失补齐，而不是见标记就整体跳过：老安装（目录扩充前已初始化过）
         // 也要能在启动后拿到 WordPulse 与 Top 系列，创作页才有得选。
         let existingProducts = try context.fetch(FetchDescriptor<CustomerProduct>())
+        // 产品更名迁移：PhysicsApex 官网已更名 PhysApex。按名称原地改名以保留
+        // 该产品行的全部子记录（洞察、目标、计划、项目），避免更名后播种出重复产品。
+        var renameUpdates = 0
+        for product in existingProducts where product.name == "PhysicsApex" {
+            product.name = "PhysApex"
+            renameUpdates += 1
+        }
         let existingNames = Set(existingProducts.map(\.name))
         let missingSeeds = ProductCatalog.builtInSeeds.filter { !existingNames.contains($0.name) }
 
@@ -37,7 +44,7 @@ enum ApexPortfolioBootstrap {
                 syncUpdates += 1
             }
         }
-        guard !missingSeeds.isEmpty || syncUpdates > 0 else { return nil }
+        guard !missingSeeds.isEmpty || syncUpdates > 0 || renameUpdates > 0 else { return nil }
 
         // 内置品牌：优先按 bootstrap 标记找回，其次按名称，最后才新建。
         let builtInBrandName = ProductAccess.builtInBrandName

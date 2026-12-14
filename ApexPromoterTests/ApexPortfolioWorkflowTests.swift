@@ -219,4 +219,49 @@ final class ApexPortfolioWorkflowTests: XCTestCase {
         // 地址已同步，再跑一次应无事可做。
         XCTAssertNil(try ApexPortfolioBootstrap.seedIfNeeded(in: container.mainContext, defaults: defaults, now: now))
     }
+
+    /// PhysicsApex 官网已更名 PhysApex：老库产品行必须原地改名以保留子记录，
+    /// 而不是按新名再播种一个重复产品。
+    @MainActor
+    func testExistingInstallRenamesPhysicsApexToPhysApex() throws {
+        let schema = Schema([
+            BrandWorkspace.self,
+            CustomerProduct.self,
+            AudienceInsight.self,
+            PromotionGoal.self,
+            PromotionPlan.self,
+            PromotionProject.self
+        ])
+        let container = try ModelContainer(
+            for: schema,
+            configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        )
+        let suiteName = "ApexPortfolioWorkflowTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+        // 模拟更名前的老库：13 个产品齐全，物理产品还叫旧名 PhysicsApex。
+        let brand = BrandWorkspace(name: "Apex 系列")
+        container.mainContext.insert(brand)
+        for seed in ProductCatalog.builtInSeeds {
+            let product = CustomerProduct(brandID: brand.id, name: seed.name, websiteURL: seed.sourceURL)
+            if seed.id == "physicsapex" { product.name = "PhysicsApex" }
+            container.mainContext.insert(product)
+        }
+        try container.mainContext.save()
+        defaults.set(brand.id.uuidString, forKey: ApexPortfolioBootstrap.markerKey)
+
+        _ = try ApexPortfolioBootstrap.seedIfNeeded(in: container.mainContext, defaults: defaults, now: now)
+
+        let products = try container.mainContext.fetch(FetchDescriptor<CustomerProduct>())
+        XCTAssertEqual(products.count, 13, "更名必须原地完成，不允许播种出重复产品")
+        XCTAssertNil(products.first { $0.name == "PhysicsApex" })
+        let renamed = products.first { $0.name == "PhysApex" }
+        XCTAssertNotNil(renamed)
+        XCTAssertEqual(renamed?.storeURL, ProductCatalog.seeds.first { $0.id == "physicsapex" }?.storeURL)
+
+        // 改名已落库，再跑一次应无事可做。
+        XCTAssertNil(try ApexPortfolioBootstrap.seedIfNeeded(in: container.mainContext, defaults: defaults, now: now))
+    }
 }

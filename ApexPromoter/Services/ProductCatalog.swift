@@ -123,6 +123,9 @@ struct ProductSeed: Codable { let id, name, audience, summary: String; let claim
     var storeURLOverride: String? = nil
     static let appStoreIDs = ["physicsapex":"6779031451", "mathapex":"6778461030", "chemapex":"6780327495", "bioapex":"6780727579", "chinapex":"6781556016", "engapex":"6784478791", "geogapex":"6783594491", "histapex":"6783254820", "polapex":"6783150236", "wordpulse":"6767762376", "chintop":"6815168238", "engtop":"6815115946"]
     static let releasedIDs: Set<String> = ["physicsapex", "mathapex", "chemapex", "bioapex", "polapex", "engapex", "chinapex", "histapex", "geogapex", "wordpulse", "chintop", "engtop"]
+    /// 未在中国大陆 App Store 上架的产品：需使用非中国大陆区 Apple ID 下载，
+    /// App Store 链接指向美区而不是 /cn/（cn 区打开会显示不可用）。
+    static let nonMainlandStoreIDs: Set<String> = ["physicsapex", "mathtop", "polapex"]
     var promoHook: String {
         [
             "physicsapex": "用互动模拟和解题工具训练物理思维。",
@@ -140,11 +143,15 @@ struct ProductSeed: Codable { let id, name, audience, summary: String; let claim
             "engtop": "英语提分不靠刷题量：提分雷达告诉你先打哪一关，错因诊断告诉你分丢在哪。主线七关加两个写作工坊，官方自研，永久免费。"
         ][id] ?? summary
     }
+    /// 是否未在中国大陆 App Store 上架（需非中国大陆区 Apple ID 下载）。
+    var isNotOnMainlandAppStore: Bool { Self.nonMainlandStoreIDs.contains(id) }
     /// 下载地址：内置 App Store 链接是权威来源，不依赖网络同步。
-    /// 优先级：用户产品的覆盖值 → 代码内置 App Store ID → 可选同步的官网缓存 → 官网。
+    /// 优先级：用户产品的覆盖值 → 代码内置 App Store ID（非大陆上架产品指向美区）→ 可选同步的官网缓存 → 官网。
     var storeURL: String {
         if let storeURLOverride, !storeURLOverride.isEmpty { return storeURLOverride }
-        if let appID = Self.appStoreIDs[id], !appID.isEmpty { return "https://apps.apple.com/cn/app/id\(appID)" }
+        if let appID = Self.appStoreIDs[id], !appID.isEmpty {
+            return isNotOnMainlandAppStore ? "https://apps.apple.com/us/app/id\(appID)" : "https://apps.apple.com/cn/app/id\(appID)"
+        }
         if let cached = UserDefaults.standard.string(forKey: "storeURL.\(id)"), !cached.isEmpty { return cached }
         return sourceURL
     }
@@ -162,7 +169,8 @@ struct ProductSeed: Codable { let id, name, audience, summary: String; let claim
     var downloadURL: String { isReleased ? storeURL : officialSiteURL }
     /// 文案末尾的下载与官网信息，保证每条生成内容都带官网和下载地址。
     var availabilityLine: String {
-        isReleased ? "下载地址（App Store）：\(storeURL)" : "下载地址（官网，上架审核中）：\(officialSiteURL)"
+        let base = isReleased ? "下载地址（App Store）：\(storeURL)" : "下载地址（官网，上架审核中）：\(officialSiteURL)"
+        return isNotOnMainlandAppStore ? "\(base)\n未在中国大陆 App Store 上架，需使用非中国大陆区 Apple ID 下载。" : base
     }
     var linkSection: String {
         let lines = ["开发者：\(developer)", availabilityLine]
@@ -201,7 +209,7 @@ enum ProductCatalog {
         return ProductSeed(id: product.id.uuidString, name: product.name, audience: product.audience, summary: product.summary, claims: product.keyBenefits.components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }, sourceURL: product.websiteURL, storeURLOverride: product.storeURL)
     }
     static let seeds: [ProductSeed] = [
-        .init(id: "physicsapex", name: "PhysicsApex", audience: "初高中物理学习者", summary: "用互动模拟沙盘、考点地图、错因诊断和智能复习，让物理从抽象公式回到可观察的现象。", claims: ["提供互动模拟沙盘与考点地图", "支持错因诊断和智能复习"], sourceURL: "https://botonwa83-byte.github.io/physicsapex.html"),
+        .init(id: "physicsapex", name: "PhysApex", audience: "初高中物理学习者", summary: "用互动模拟沙盘、考点地图、错因诊断和智能复习，让物理从抽象公式回到可观察的现象。", claims: ["提供互动模拟沙盘与考点地图", "支持错因诊断和智能复习"], sourceURL: "https://botonwa83-byte.github.io/physapex.html"),
         .init(id: "mathapex", name: "MathApex", audience: "初高中数学学习者", summary: "用高阶思维打通初高中数学关键题，通过常规解与降维解双解对照形成可复用的方法。", claims: ["提供 595 道压轴题与双解对照", "包含 150+ 公式及错题复习"], sourceURL: "https://botonwa83-byte.github.io/mathapex.html"),
         .init(id: "chemapex", name: "ChemApex", audience: "初高中化学学习者", summary: "从元素星图、方程式剧本库到化学神探，把推断题、守恒题和实验题拆成可复用的识局方法。", claims: ["提供元素星图与方程式库", "覆盖守恒战例和化学推断训练"], sourceURL: "https://botonwa83-byte.github.io/chemapex.html"),
         .init(id: "bioapex", name: "BioApex", audience: "初高中生物学习者", summary: "通过过程剧场、考点图谱、遗传神探、稳态回路和易混辨析，帮助学生看见生命系统如何运转。", claims: ["提供过程剧场与考点图谱", "包含遗传推理、稳态回路和易混辨析"], sourceURL: "https://botonwa83-byte.github.io/bioapex.html"),

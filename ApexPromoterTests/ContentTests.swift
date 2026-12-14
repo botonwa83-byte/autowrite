@@ -102,6 +102,23 @@ final class ContentTests: XCTestCase {
         XCTAssertTrue(ProductCatalog.seed(from: custom).seriesMessage.isEmpty)
     }
 
+    /// PhysApex / MathTop / PolApex 未上架中国大陆 App Store：生成正文必须提示
+    /// 需非大陆区 Apple ID，App Store 链接指向美区而不是 /cn/（cn 区打开会显示不可用）。
+    func testNonMainlandProductsCarryRegionHintAndUSStoreLink() {
+        for seed in ProductCatalog.seeds {
+            let content = LocalContentGenerator().generate(product: seed, angle: "", tone: "真诚")
+            XCTAssertEqual(content.body.contains("非中国大陆区 Apple ID"), seed.isNotOnMainlandAppStore, seed.name)
+            if seed.isNotOnMainlandAppStore, seed.isReleased {
+                XCTAssertTrue(seed.storeURL.contains("/us/"), seed.name)
+                XCTAssertFalse(seed.storeURL.contains("/cn/"), seed.name)
+            }
+        }
+        let physapex = ProductCatalog.seeds.first { $0.id == "physicsapex" }
+        XCTAssertEqual(physapex?.name, "PhysApex")
+        XCTAssertEqual(physapex?.officialSiteURL, "https://botonwa83-byte.github.io/physapex.html")
+        XCTAssertEqual(Set(ProductCatalog.seeds.filter(\.isNotOnMainlandAppStore).map(\.id)), ["physicsapex", "mathtop", "polapex"])
+    }
+
     /// 第三方排版工具把标题截到 20 字，曾导致「学习不抓瞎」整段丢失：
     /// 默认标题必须全程 ≤ 20 字，且产品名作为标题核心不允许被去掉。
     func testDefaultTitleFitsThirdPartyTwentyCharLimit() {

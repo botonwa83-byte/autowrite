@@ -7,7 +7,7 @@
 **本应用完全免费，无内购、无订阅、无专业版。** 所有功能对所有人开放：
 
 - 内置 Kingtop 自研产品家族，全部免费可推广：
-  - **Apex 系列**：PhysicsApex / MathApex / ChemApex / BioApex / ChinApex / EngApex / PolApex / HistApex / GeogApex
+  - **Apex 系列**：PhysApex / MathApex / ChemApex / BioApex / ChinApex / EngApex / PolApex / HistApex / GeogApex（PhysApex、MathTop、PolApex 未上架中国大陆 App Store，需非大陆区 Apple ID 下载）
   - **WordPulse**：英语词汇复习
   - **Top 系列**：ChinTop（语文）/ MathTop（数学）/ EngTop（英语）
 - 建立自己的品牌与产品同样免费，与内置产品享有完整能力。
