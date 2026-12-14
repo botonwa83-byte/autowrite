@@ -187,11 +187,19 @@ struct ProductSeed: Codable { let id, name, audience, summary: String; let claim
 }
 
 enum ProductCatalog {
+    /// 更名前的旧显示名 → 目录 id：老库行在改名迁移执行前也能立即按新身份生成。
+    static let legacyDisplayNames = ["PhysicsApex": "physicsapex"]
+
     static func seed(from product: CustomerProduct) -> ProductSeed {
         // 内置产品必须按名称找回目录身份：库里的 id 是 UUID，直接用它会把
         // promoHook、家族宣传语、App Store ID 和产品图标全部判空——
         // 创作页生成的草稿正是这样丢掉宣传语和钩子句的。
-        if let builtIn = seeds.first(where: { $0.name == product.name }) {
+        // 名称兼容旧名兜底（如 PhysicsApex→PhysApex 改名迁移执行前）。
+        // 下载地址一律以代码目录为权威，不使用库里冻结的旧链接——
+        // 否则 App Store ID/区域更新后（如 us 链接），旧库会一直带着旧地址生成文案。
+        let builtIn = seeds.first(where: { $0.name == product.name })
+            ?? legacyDisplayNames[product.name].flatMap { legacyID in seeds.first(where: { $0.id == legacyID }) }
+        if let builtIn {
             let claims = product.keyBenefits
                 .components(separatedBy: .newlines)
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -202,8 +210,8 @@ enum ProductCatalog {
                 audience: product.audience.isEmpty ? builtIn.audience : product.audience,
                 summary: product.summary.isEmpty ? builtIn.summary : product.summary,
                 claims: claims.isEmpty ? builtIn.claims : claims,
-                sourceURL: product.websiteURL.isEmpty ? builtIn.sourceURL : product.websiteURL,
-                storeURLOverride: product.storeURL
+                sourceURL: builtIn.sourceURL,
+                storeURLOverride: builtIn.storeURL
             )
         }
         return ProductSeed(id: product.id.uuidString, name: product.name, audience: product.audience, summary: product.summary, claims: product.keyBenefits.components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }, sourceURL: product.websiteURL, storeURLOverride: product.storeURL)

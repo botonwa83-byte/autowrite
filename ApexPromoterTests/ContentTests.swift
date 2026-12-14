@@ -119,6 +119,31 @@ final class ContentTests: XCTestCase {
         XCTAssertEqual(Set(ProductCatalog.seeds.filter(\.isNotOnMainlandAppStore).map(\.id)), ["physicsapex", "mathtop", "polapex"])
     }
 
+    /// 设备上的老库行可能还带着旧名 PhysicsApex 和冻结的 cn 区链接：
+    /// 创作页生成必须立即使用目录新身份（PhysApex、us 链接），
+    /// 不等改名迁移执行，也不让库内旧链接覆盖目录权威值。
+    func testSeedFromLegacyRowUsesCatalogIdentityAndLinks() {
+        let legacy = CustomerProduct(
+            brandID: UUID(),
+            name: "PhysicsApex",
+            websiteURL: "https://botonwa83-byte.github.io/physicsapex.html",
+            storeURL: "https://apps.apple.com/cn/app/id6779031451",
+            audience: "初高中物理学习者",
+            summary: "旧定位",
+            keyBenefits: ""
+        )
+        let seed = ProductCatalog.seed(from: legacy)
+        XCTAssertEqual(seed.id, "physicsapex")
+        XCTAssertEqual(seed.name, "PhysApex")
+        XCTAssertEqual(seed.officialSiteURL, "https://botonwa83-byte.github.io/physapex.html")
+        XCTAssertTrue(seed.storeURL.contains("/us/"), seed.storeURL)
+        let content = LocalContentGenerator().generate(product: seed, angle: "", tone: "真诚")
+        XCTAssertTrue(content.title.contains("PhysApex"), content.title)
+        XCTAssertFalse(content.title.contains("PhysicsApex"))
+        XCTAssertFalse(content.body.contains("PhysicsApex"))
+        XCTAssertTrue(content.body.contains("/us/app/"))
+    }
+
     /// 第三方排版工具把标题截到 20 字，曾导致「学习不抓瞎」整段丢失：
     /// 默认标题必须全程 ≤ 20 字，且产品名作为标题核心不允许被去掉。
     func testDefaultTitleFitsThirdPartyTwentyCharLimit() {
