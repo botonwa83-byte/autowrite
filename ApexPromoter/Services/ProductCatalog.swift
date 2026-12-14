@@ -121,8 +121,8 @@ enum WebsiteSyncService {
 
 struct ProductSeed: Codable { let id, name, audience, summary: String; let claims: [String]; let sourceURL: String
     var storeURLOverride: String? = nil
-    static let appStoreIDs = ["physicsapex":"6779031451", "mathapex":"6778461030", "chemapex":"6780327495", "bioapex":"6780727579", "chinapex":"6781556016", "engapex":"6784478791", "geogapex":"6783594491", "histapex":"6783254820", "polapex":"6783150236", "wordpulse":"6767762376", "chintop":"6815168238", "engtop":"6815115946"]
-    static let releasedIDs: Set<String> = ["physicsapex", "mathapex", "chemapex", "bioapex", "polapex", "engapex", "chinapex", "histapex", "geogapex", "wordpulse", "chintop", "engtop"]
+    static let appStoreIDs = ["physicsapex":"6779031451", "mathapex":"6778461030", "chemapex":"6780327495", "bioapex":"6780727579", "chinapex":"6781556016", "engapex":"6784478791", "geogapex":"6783594491", "histapex":"6783254820", "polapex":"6783150236", "wordpulse":"6767762376", "chintop":"6815168238", "engtop":"6815115946", "mathtop":"6815153534"]
+    static let releasedIDs: Set<String> = ["physicsapex", "mathapex", "chemapex", "bioapex", "polapex", "engapex", "chinapex", "histapex", "geogapex", "wordpulse", "chintop", "engtop", "mathtop"]
     /// 未在中国大陆 App Store 上架的产品：需使用非中国大陆区 Apple ID 下载，
     /// App Store 链接指向美区而不是 /cn/（cn 区打开会显示不可用）。
     static let nonMainlandStoreIDs: Set<String> = ["physicsapex", "mathtop", "polapex"]

@@ -214,7 +214,7 @@ final class ApexPortfolioWorkflowTests: XCTestCase {
             XCTAssertTrue(product.storeURL.contains("apps.apple.com"), "\(name) 已上架，下载地址应为 App Store 链接")
         }
         let mathTop = try XCTUnwrap(products.first { $0.name == "MathTop" })
-        XCTAssertFalse(mathTop.storeURL.contains("apps.apple.com"), "MathTop 审核中，下载地址应保持官网")
+        XCTAssertTrue(mathTop.storeURL.contains("apps.apple.com/us/"), "MathTop 已上架美区，下载地址应为美区 App Store 链接")
 
         // 地址已同步，再跑一次应无事可做。
         XCTAssertNil(try ApexPortfolioBootstrap.seedIfNeeded(in: container.mainContext, defaults: defaults, now: now))
